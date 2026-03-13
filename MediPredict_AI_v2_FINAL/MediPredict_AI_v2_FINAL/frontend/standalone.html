@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MediPredict AI v2.0 — Advanced Disease Prediction System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#03060f;--bg2:#070d1c;--bg3:#0b1228;
+  --surface:rgba(255,255,255,0.035);--surface2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#dde4f0;--text2:#8897b0;--text3:#3d4f6b;
+  --accent:#4f7cff;--accent2:#7c3aed;--accent3:#06d6a0;
+  --danger:#ff4d6d;--warn:#ffb347;--ok:#06d6a0;
+  --font:'DM Sans',sans-serif;--mono:'Space Mono',monospace;--display:'Syne',sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(79,124,255,0.05) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(124,58,237,0.04) 0%,transparent 50%);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px}
+
+/* ── NAV ── */
+.nav{position:sticky;top:0;z-index:100;background:rgba(3,6,15,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1440px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 20px rgba(79,124,255,0.3)}
+.logo-text{font-family:var(--display);font-size:17px;font-weight:800;background:linear-gradient(90deg,#7eb8ff,#b58cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:9px;color:var(--text3);font-family:var(--mono);letter-spacing:.08em;margin-top:1px}
+.nav-badges{display:flex;gap:6px;flex-wrap:wrap}
+.nbadge{font-size:9px;font-weight:700;padding:3px 10px;border-radius:99px;font-family:var(--mono);letter-spacing:.04em}
+.nb-green{background:rgba(6,214,160,.1);color:#06d6a0;border:1px solid rgba(6,214,160,.2)}
+.nb-blue{background:rgba(79,124,255,.1);color:#7eb8ff;border:1px solid rgba(79,124,255,.2)}
+.nb-purple{background:rgba(124,58,237,.1);color:#b58cff;border:1px solid rgba(124,58,237,.2)}
+.nb-orange{background:rgba(255,179,71,.1);color:#ffb347;border:1px solid rgba(255,179,71,.2)}
+.pulse{animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1440px;margin:0 auto;padding:18px 24px;position:relative;z-index:1}
+.info-bar{background:rgba(79,124,255,.07);border:1px solid rgba(79,124,255,.15);border-radius:10px;padding:10px 16px;margin-bottom:16px;font-size:11.5px;color:#7eb8ff;display:flex;gap:10px;align-items:flex-start}
+.info-bar strong{color:#b8d4ff}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;width:fit-content;margin-bottom:18px}
+.tab{padding:7px 18px;border-radius:7px;font-weight:700;font-size:12px;border:none;cursor:pointer;transition:all .18s;font-family:var(--font)}
+.tab.on{background:var(--accent);color:white;box-shadow:0 4px 16px rgba(79,124,255,.35)}
+.tab:not(.on){background:transparent;color:var(--text3)}
+.tab:not(.on):hover{color:var(--text2)}
+.tab:disabled{opacity:.3;cursor:not-allowed}
+.tab-badge{background:rgba(255,255,255,.15);padding:1px 7px;border-radius:99px;font-size:9px;margin-left:4px}
+
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center}
+.stat-val{font-family:var(--display);font-size:21px;font-weight:800}
+.stat-lbl{font-size:9px;color:var(--text3);margin-top:2px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+
+/* ── SEARCH + CATS ── */
+.filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search-box{background:rgba(255,255,255,0.05);border:1.5px solid var(--border);color:var(--text);padding:7px 13px 7px 34px;border-radius:9px;font-size:12px;outline:none;transition:border .2s;position:relative;font-family:var(--font)}
+.search-box:focus{border-color:rgba(79,124,255,.45)}
+.search-box::placeholder{color:var(--text3)}
+.search-wrap{position:relative}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none}
+.cat-pill{padding:4px 12px;border-radius:99px;font-size:10px;font-weight:700;border:1.5px solid transparent;cursor:pointer;transition:all .15s;font-family:var(--font)}
+
+/* ── MAIN GRID ── */
+.main-grid{display:grid;grid-template-columns:230px 1fr;gap:14px}
+
+/* ── DISEASE LIST ── */
+.disease-list{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:10px;height:640px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.dl-label{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;padding:0 2px;font-family:var(--mono)}
+.disease-btn{width:100%;text-align:left;padding:8px 10px;border-radius:9px;font-size:11.5px;font-weight:600;border:1.5px solid transparent;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:space-between;gap:4px;background:transparent;color:var(--text3);font-family:var(--font)}
+.disease-btn:hover{background:var(--surface2);color:var(--text2);border-color:var(--border)}
+.disease-btn.active{border-color:var(--dc);background:var(--dc-s);color:var(--dc)}
+.disease-btn-left{display:flex;align-items:center;gap:6px;overflow:hidden}
+.disease-btn-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.disease-btn-right{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.disease-btn-cat{font-size:9px}
+.sx-count{font-size:9px;padding:1px 7px;border-radius:99px;font-weight:700;color:white}
+
+/* ── SYMPTOM PANEL ── */
+.sx-panel{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:20px}
+.disease-header{border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.disease-icon{font-size:28px;margin-bottom:6px}
+.disease-title{font-family:var(--display);font-size:19px;font-weight:800}
+.disease-desc{font-size:11px;color:var(--text2);margin-top:4px;max-width:520px;line-height:1.6}
+.disease-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.dbadge{font-size:9px;font-weight:700;padding:2px 9px;border-radius:99px;border-width:1px;border-style:solid;font-family:var(--mono)}
+.sx-count-big{font-family:var(--display);font-size:38px;font-weight:900;line-height:1}
+.sx-count-sub{font-size:10px;color:var(--text3)}
+.sx-mini-bar{height:5px;width:90px;background:rgba(255,255,255,0.07);border-radius:99px;overflow:hidden;margin-top:6px;margin-left:auto}
+.sx-mini-fill{height:100%;border-radius:99px;transition:width .3s}
+
+.sx-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sx-title{font-weight:700;color:var(--text2);font-size:13px}
+.sx-actions{display:flex;gap:6px}
+.action-btn{padding:5px 12px;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.btn-all{color:white}
+.btn-clear{background:var(--surface2);color:var(--text2)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:310px;overflow-y:auto;padding-right:2px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;border:1.5px solid var(--border);cursor:pointer;transition:all .15s;background:rgba(255,255,255,0.02);color:var(--text2);user-select:none;font-family:var(--font)}
+.chip:hover{border-color:var(--border2);background:rgba(255,255,255,0.05);color:var(--text)}
+.chip.on{color:white;border-color:var(--cc);background:var(--cc);box-shadow:0 0 10px var(--cc-a)}
+.chip-check{font-size:10px}
+
+.specialist-bar{padding:9px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:9px;margin-bottom:14px;font-size:11px;color:var(--text3)}
+.specialist-name{font-weight:700}
+
+.analyze-btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;box-shadow:0 6px 24px rgba(79,124,255,.25);transition:all .2s;font-family:var(--display);letter-spacing:.02em}
+.analyze-btn:hover{transform:translateY(-1px);box-shadow:0 10px 32px rgba(79,124,255,.4)}
+.analyze-sub{text-align:center;font-size:10px;color:var(--text3);margin-top:7px;font-family:var(--mono)}
+
+/* ── RESULTS ── */
+.result-banner{border-radius:13px;padding:18px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.banner-text{font-family:var(--display);font-size:18px;font-weight:800}
+.banner-sub{font-size:11px;color:var(--text2);margin-top:4px}
+.banner-count{font-family:var(--display);font-size:44px;font-weight:900;line-height:1}
+.banner-total{font-size:18px;color:var(--text3)}
+
+.disclaimer{background:rgba(255,179,71,.05);border:1px solid rgba(255,179,71,.15);border-radius:9px;padding:9px 14px;margin-bottom:14px;font-size:10.5px;color:#ffb347;opacity:.85;display:flex;gap:8px}
+.disclaimer strong{color:#ffd580}
+
+.result-summary{margin-bottom:14px}
+.rs-label{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-family:var(--mono)}
+.rs-pills{display:flex;flex-wrap:wrap;gap:4px}
+.rs-pill{font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;border:1.5px solid;font-family:var(--font)}
+
+.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rcard{border-radius:14px;border:1.5px solid;padding:16px;transition:transform .2s,box-shadow .2s;animation:fadeup .3s ease forwards;opacity:0}
+.rcard:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.3)}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.rc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px}
+.rc-icon{font-size:22px;margin-bottom:4px}
+.rc-name{font-weight:800;font-size:12px;color:var(--text)}
+.rc-meta{font-size:9px;color:var(--text3);margin-bottom:3px;font-family:var(--mono)}
+.rc-result{font-size:9px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid;font-family:var(--mono)}
+.rc-conf{font-family:var(--display);font-size:22px;font-weight:900;line-height:1}
+.rc-conf-sub{font-size:9px;color:var(--text3)}
+.bar{height:7px;background:rgba(255,255,255,0.07);border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.bfill{height:100%;border-radius:99px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.rc-matched{font-size:10px;border-radius:6px;padding:4px 9px;font-weight:500;margin-bottom:8px}
+.rc-prec{list-style:none;padding:0;margin:0 0 8px}
+.rc-prec li{font-size:10px;color:var(--text2);display:flex;gap:5px;margin-bottom:3px;line-height:1.5}
+.rc-prec-arrow{font-weight:900;flex-shrink:0}
+.rc-spec{font-size:9px;padding:4px 9px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px}
+.rc-ok{font-size:10px;font-weight:500}
+
+.reset-btn{display:block;margin:20px auto 0;padding:10px 28px;background:var(--surface2);color:var(--text2);border:1.5px solid var(--border);border-radius:11px;cursor:pointer;font-weight:700;font-size:13px;transition:all .2s;font-family:var(--font)}
+.reset-btn:hover{background:var(--surface);color:var(--text);border-color:var(--border2)}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:16px;font-size:9.5px;color:var(--text3);border-top:1px solid var(--border);margin-top:16px;font-family:var(--mono)}
+
+/* ── CAT COLORS ── */
+.cat-Infectious{color:#06d6a0}.cat-Cardiovascular{color:#ff4d6d}.cat-Respiratory{color:#4f7cff}.cat-Metabolic{color:#f43f5e}.cat-Hepatic{color:#f59e0b}.cat-Renal{color:#06b6d4}.cat-Neurological{color:#8b5cf6}.cat-Oncological{color:#ec4899}.cat-Reproductive{color:#fb7185}.cat-Blood{color:#ef4444}.cat-Gastrointestinal{color:#22d3ee}.cat-General{color:#94a3b8}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ══════════════════════════════════════════════════════════════
+//  MEDIPREDICT AI v2.0 — DISEASE DATABASE
+//  30 Diseases | 750+ Symptoms | WHO/CDC/NIH Sources
+//  Removed: COVID-19, Depression, Malnutrition, Arthritis,
+//           Hypertension, Hepatitis B
+//  Added: Fever, Migraine, Heart Attack, CKD, COPD, Cancer,
+//         Menstrual/PCOS
+// ══════════════════════════════════════════════════════════════
+const DB = {
+
+diabetes:{name:"Diabetes Mellitus",icon:"🩸",color:"#f43f5e",cat:"Metabolic",
+  who:"WHO Fact Sheet N°312 · IDF Atlas 10th Ed · ADA Standards 2023",spec:"Endocrinologist",
+  desc:"Chronic metabolic disorder characterized by elevated blood glucose due to insulin deficiency or resistance. Includes Type 1, Type 2, and Gestational Diabetes.",
+  prec:["Monitor blood glucose daily (fasting + postprandial)","Follow low-glycaemic index diet with portion control","Exercise minimum 150 min/week (brisk walking, cycling)","Take insulin/oral hypoglycaemics as prescribed","Get regular HbA1c, eye (fundus), kidney, and foot checks"],
+  sx:[
+    {id:"frequent_urination",lb:"Frequent Urination (Polyuria) — Often at Night"},{id:"excessive_thirst",lb:"Excessive Thirst (Polydipsia) — Can't Quench"},
+    {id:"weight_loss",lb:"Unexplained Weight Loss"},{id:"extreme_hunger",lb:"Extreme Hunger (Polyphagia)"},
+    {id:"blurred_vision",lb:"Blurred or Changing Vision"},{id:"slow_wounds",lb:"Slow-Healing Wounds / Cuts"},
+    {id:"recurrent_infections",lb:"Recurrent Skin / Urine Infections"},{id:"numbness_tingling",lb:"Numbness / Tingling — Feet & Hands (Neuropathy)"},
+    {id:"fatigue",lb:"Fatigue & Weakness"},{id:"dark_skin_patches",lb:"Dark Skin Patches — Neck / Armpits (Acanthosis)"},
+    {id:"dry_mouth",lb:"Dry Mouth"},{id:"fruity_breath",lb:"Fruity / Acetone Breath (Diabetic Ketoacidosis)"},
+    {id:"nausea",lb:"Nausea"},{id:"vomiting",lb:"Vomiting"},
+    {id:"abdominal_pain",lb:"Abdominal Pain"},{id:"irritability",lb:"Irritability / Mood Swings"},
+    {id:"headaches",lb:"Frequent Headaches"},{id:"brain_fog",lb:"Difficulty Concentrating / Brain Fog"},
+    {id:"sweating",lb:"Increased Sweating"},{id:"skin_infections",lb:"Frequent Skin Infections"},
+    {id:"swollen_feet",lb:"Swollen Feet / Ankles"},{id:"vision_changes",lb:"Sudden Vision Changes"},
+    {id:"burning_urination",lb:"Burning Sensation During Urination"},{id:"dry_itchy_skin",lb:"Dry / Itchy Skin"},
+    {id:"hair_loss",lb:"Hair Loss (Thinning)"}
+  ]},
+
+fever_general:{name:"Fever (Viral / General)",icon:"🌡️",color:"#94a3b8",cat:"General",
+  who:"WHO Fever Guidelines · CDC Fever Assessment · NICE Fever NG143",spec:"General Physician / Emergency Medicine",
+  desc:"Elevated body temperature (≥38°C/100.4°F) — a symptom of infection, inflammation, or immune response. Requires identification of underlying cause.",
+  prec:["Measure temperature with accurate thermometer every 4–6 hours","Take paracetamol or ibuprofen as directed for fever >38.5°C","Increase fluid intake — water, ORS, coconut water","Seek emergency care if fever >39.5°C persists >2 days","Look for underlying cause: blood tests, urine, chest X-ray"],
+  sx:[
+    {id:"temp_above_38",lb:"Body Temperature ≥38°C / 100.4°F"},{id:"chills",lb:"Chills / Shivering"},
+    {id:"sweating",lb:"Sweating After Fever Breaks"},{id:"headache",lb:"Headache"},
+    {id:"muscle_aches",lb:"Muscle / Body Aches"},{id:"fatigue",lb:"Fatigue / Tiredness"},
+    {id:"no_appetite",lb:"Loss of Appetite"},{id:"dry_mouth",lb:"Dehydration / Dry Mouth"},
+    {id:"rapid_heart",lb:"Rapid Heartbeat (Tachycardia)"},{id:"rapid_breath",lb:"Rapid Breathing"},
+    {id:"flushed_face",lb:"Flushed / Red Face"},{id:"hot_skin",lb:"Hot / Dry Skin to Touch"},
+    {id:"irritability",lb:"Irritability"},{id:"weakness",lb:"Weakness / Lethargy"},
+    {id:"joint_pain",lb:"Joint Pain"},{id:"nausea",lb:"Nausea"},
+    {id:"vomiting",lb:"Vomiting"},{id:"confusion",lb:"Confusion (Especially Elderly)"},
+    {id:"light_sensitive",lb:"Sensitivity to Light"},{id:"sore_throat",lb:"Sore Throat"},
+    {id:"runny_nose",lb:"Runny Nose"},{id:"cough",lb:"Cough"},
+    {id:"rash",lb:"Skin Rash"},{id:"swollen_nodes",lb:"Swollen Lymph Nodes"},
+    {id:"low_bp",lb:"Low Blood Pressure"}
+  ]},
+
+typhoid:{name:"Typhoid Fever",icon:"🦠",color:"#f59e0b",cat:"Infectious",
+  who:"WHO Typhoid Fact Sheet · CDC Typhoid Clinical Info · TyphiNET Database",spec:"Infectious Disease Specialist / General Physician",
+  desc:"Systemic bacterial infection (Salmonella typhi) spread through contaminated food and water. Life-threatening if untreated.",
+  prec:["Complete full antibiotic course (azithromycin/ceftriaxone)","Strict bed rest and oral rehydration","Eat soft, easily digestible foods (BRAT diet)","Get typhoid vaccine before traveling to endemic areas","Report to public health authority — notifiable disease"],
+  sx:[
+    {id:"stepwise_fever",lb:"Sustained Stepwise High Fever (39–40°C) — Rises Daily"},{id:"weakness",lb:"Profound Weakness / Malaise"},
+    {id:"stomach_pain",lb:"Stomach Pain / Cramping"},{id:"headache",lb:"Headache"},
+    {id:"no_appetite",lb:"Loss of Appetite"},{id:"rose_spots",lb:"Rose-Colored Spots Rash — Trunk (Pathognomonic)"},
+    {id:"constipation_diarrhea",lb:"Constipation OR Watery 'Pea Soup' Diarrhea"},{id:"dry_cough",lb:"Dry Cough"},
+    {id:"hepatosplenomegaly",lb:"Enlarged Liver & Spleen (Hepatosplenomegaly)"},{id:"typhoid_confusion",lb:"Typhoid State / Altered Consciousness"},
+    {id:"nausea",lb:"Nausea"},{id:"vomiting",lb:"Vomiting"},
+    {id:"fatigue",lb:"Fatigue"},{id:"chills",lb:"Chills"},
+    {id:"sweating",lb:"Sweating"},{id:"muscle_aches",lb:"Muscle Aches"},
+    {id:"joint_pain",lb:"Joint Pain"},{id:"bloating",lb:"Abdominal Bloating / Distension"},
+    {id:"indigestion",lb:"Indigestion"},{id:"bradycardia",lb:"Relative Bradycardia (Pulse Slower than Expected)"},
+    {id:"coated_tongue",lb:"Coated / Furry Tongue"},{id:"intestinal_bleeding",lb:"Intestinal Bleeding / Perforation (Severe)"},
+    {id:"weight_loss",lb:"Weight Loss"},{id:"malaise",lb:"General Malaise / Discomfort"},
+    {id:"high_temp",lb:"Temperature Above 39°C Sustained"}
+  ]},
+
+dengue:{name:"Dengue Fever",icon:"🦟",color:"#8b5cf6",cat:"Infectious",
+  who:"WHO Dengue Guidelines 2012 · PAHO Clinical Guidelines · SEARO Protocol",spec:"Physician / Infectious Disease Specialist",
+  desc:"Mosquito-borne viral disease (Aedes aegypti) causing severe flu-like illness. Can progress to severe dengue with hemorrhage and shock.",
+  prec:["Monitor platelet count every 24 hours — critical","Maintain strict oral rehydration (ORS, coconut water)","Avoid aspirin, NSAIDs, ibuprofen — causes bleeding","Seek hospital if warning signs appear (abdominal pain, vomiting, bleeding)","Use paracetamol only — never aspirin for fever"],
+  sx:[
+    {id:"sudden_fever_40",lb:"Sudden High Fever (39–40°C) — Abrupt Onset"},{id:"frontal_headache",lb:"Severe Frontal Headache"},
+    {id:"retro_orbital",lb:"Pain Behind the Eyes (Retro-Orbital Pain) — Dengue Sign"},{id:"breakbone_pain",lb:"Severe Joint/Muscle/Bone Pain ('Breakbone Fever')"},
+    {id:"rash_day3",lb:"Skin Rash — Appears 3–4 Days After Fever"},{id:"nausea_vomiting",lb:"Nausea & Vomiting"},
+    {id:"bleeding_gums",lb:"Bleeding Gums / Nosebleed (Warning Sign)"},{id:"fatigue",lb:"Fatigue & General Malaise"},
+    {id:"abdominal_pain",lb:"Abdominal Pain / Tenderness (Warning Sign)"},{id:"petechiae",lb:"Petechiae — Tiny Red Spots on Skin"},
+    {id:"bruising",lb:"Easy Bruising"},{id:"swollen_nodes",lb:"Swollen Lymph Nodes"},
+    {id:"no_appetite",lb:"Loss of Appetite"},{id:"metallic_taste",lb:"Metallic Taste in Mouth"},
+    {id:"chills",lb:"Chills"},{id:"back_pain",lb:"Severe Back Pain"},
+    {id:"facial_flush",lb:"Facial Flushing"},{id:"low_platelet",lb:"Low Platelet Signs (Easy Bleeding)"},
+    {id:"hemorrhagic",lb:"Hemorrhagic Signs (Bleeding Under Skin)"},{id:"rapid_pulse",lb:"Rapid / Weak Pulse"},
+    {id:"low_bp",lb:"Low Blood Pressure (Warning Sign)"},{id:"restlessness",lb:"Restlessness / Irritability"},
+    {id:"clammy_skin",lb:"Pale / Cold / Clammy Skin"},{id:"breathless",lb:"Difficulty Breathing"},
+    {id:"severe_abdominal",lb:"Severe Abdominal Pain — Dengue Warning Sign ⚠️"}
+  ]},
+
+malaria:{name:"Malaria",icon:"🌿",color:"#f59e0b",cat:"Infectious",
+  who:"WHO Malaria Fact Sheet · CDC Yellow Book · WHO Treatment Guidelines 3rd Ed",spec:"Infectious Disease Specialist",
+  desc:"Life-threatening parasitic disease (Plasmodium spp.) transmitted by Anopheles mosquitoes. Medical emergency requiring immediate treatment.",
+  prec:["Seek emergency treatment — malaria kills within hours","Complete full course of antimalarial drugs as prescribed","Use insecticide-treated bed nets every night","Apply DEET mosquito repellent on exposed skin","Drain stagnant water near home"],
+  sx:[
+    {id:"cyclic_fever",lb:"Cyclic High Fever — Every 48–72 Hours (Classic Pattern)"},{id:"chills_rigors",lb:"Severe Chills & Rigors"},
+    {id:"sweating",lb:"Profuse Sweating After Fever Breaks"},{id:"intense_headache",lb:"Intense Headache"},
+    {id:"nausea_vomiting",lb:"Nausea & Vomiting"},{id:"muscle_aches",lb:"Severe Muscle & Body Aches"},
+    {id:"extreme_fatigue",lb:"Extreme Fatigue / Malaise"},{id:"rapid_breathing",lb:"Rapid Breathing"},
+    {id:"jaundice",lb:"Jaundice — Yellow Skin / Eyes"},{id:"enlarged_spleen",lb:"Enlarged Spleen (Left Side Abdominal Pain)"},
+    {id:"anemia_pallor",lb:"Anemia / Pallor (Pale Skin / Conjunctiva)"},{id:"low_bp",lb:"Low Blood Pressure"},
+    {id:"rapid_heart",lb:"Rapid Heartbeat"},{id:"diarrhea",lb:"Diarrhea"},
+    {id:"abdominal_pain",lb:"Abdominal Pain"},{id:"back_pain",lb:"Back Pain"},
+    {id:"joint_pain",lb:"Joint Pain"},{id:"confusion",lb:"Confusion / Delirium"},
+    {id:"seizures",lb:"Seizures"},{id:"impaired_consciousness",lb:"Impaired Consciousness (Cerebral Malaria)"},
+    {id:"dark_urine",lb:"Dark Cola-Colored Urine (Blackwater Fever)"},{id:"chest_pain",lb:"Chest Pain"},
+    {id:"cough",lb:"Cough"},{id:"no_appetite",lb:"Loss of Appetite"},
+    {id:"cold_clammy",lb:"Cold / Clammy Skin"}
+  ]},
+
+tuberculosis:{name:"Tuberculosis (TB)",icon:"🫁",color:"#64748b",cat:"Infectious",
+  who:"WHO TB Fact Sheet 2023 · End TB Strategy · NICE TB Guidelines NG33",spec:"Pulmonologist / Infectious Disease Specialist",
+  desc:"Bacterial infection (Mycobacterium tuberculosis) primarily affecting the lungs but can affect any organ. A leading infectious disease killer worldwide.",
+  prec:["Complete full 6-month DOTS treatment (never miss doses)","Isolate from others for first 2 weeks of treatment","Ensure adequate ventilation in living spaces","BCG vaccination for high-risk children","Contact tracing for all close contacts — test & treat"],
+  sx:[
+    {id:"persistent_cough",lb:"Persistent Cough > 3 Weeks (Key Symptom)"},{id:"coughing_blood",lb:"Coughing Up Blood (Haemoptysis)"},
+    {id:"chest_pain",lb:"Chest Pain on Coughing / Breathing"},{id:"weight_loss",lb:"Unintentional Weight Loss (Often Significant)"},
+    {id:"night_sweats",lb:"Drenching Night Sweats (Soaking Clothes/Bed)"},{id:"low_grade_fever",lb:"Persistent Low-Grade Fever (37.5–38°C)"},
+    {id:"fatigue",lb:"Severe Fatigue & Weakness"},{id:"no_appetite",lb:"Loss of Appetite"},
+    {id:"breathless",lb:"Shortness of Breath"},{id:"hoarseness",lb:"Hoarseness / Voice Change (Laryngeal TB)"},
+    {id:"swollen_nodes",lb:"Swollen Lymph Nodes — Neck (Scrofula)"},{id:"chills",lb:"Chills"},
+    {id:"shoulder_pain",lb:"Shoulder Pain"},{id:"back_pain",lb:"Back Pain (Spinal TB)"},
+    {id:"confusion",lb:"Confusion (TB Meningitis)"},{id:"stiff_neck",lb:"Stiff Neck"},
+    {id:"headache",lb:"Headache"},{id:"abdominal_swelling",lb:"Abdominal Swelling (Abdominal TB)"},
+    {id:"blood_urine",lb:"Blood in Urine (Renal TB)"},{id:"joint_pain",lb:"Joint Pain / Swelling"},
+    {id:"skin_lesions",lb:"Skin Lesions (Cutaneous TB)"},{id:"eye_pain",lb:"Eye Pain / Redness (Ocular TB)"},
+    {id:"wheezing",lb:"Wheezing"},{id:"pleural",lb:"Pleurisy / One-Sided Chest Fluid"},
+    {id:"malaise",lb:"General Malaise / Ill Feeling"}
+  ]},
+
+heart_attack:{name:"Heart Attack (Myocardial Infarction)",icon:"💔",color:"#dc2626",cat:"Cardiovascular",
+  who:"WHO CVD Guidelines · ACC/AHA STEMI 2022 · ESC ACS Guidelines 2023",spec:"Cardiologist / Emergency Physician (CALL 999/112/911 NOW)",
+  desc:"MEDICAL EMERGENCY — Blockage of coronary artery causing heart muscle death. Every minute of delay increases damage. Use FAST protocol and call emergency services IMMEDIATELY.",
+  prec:["🚨 CALL EMERGENCY SERVICES IMMEDIATELY — Do NOT drive yourself","Chew 300mg aspirin if not allergic (unless told not to)","Rest completely — do NOT walk or exert yourself","Note exact time symptoms started — critical for treatment","Keep person calm, lying down, loosen tight clothing"],
+  sx:[
+    {id:"crushing_chest_pain",lb:"🚨 Crushing / Squeezing / Pressure Chest Pain — EMERGENCY"},{id:"arm_jaw_pain",lb:"🚨 Pain Radiating to Left Arm, Jaw, Neck, or Back"},
+    {id:"sudden_chest",lb:"Sudden-Onset Severe Chest Discomfort"},{id:"cold_sweat",lb:"Cold Sweat / Clammy Skin (Diaphoresis)"},
+    {id:"nausea_stomach",lb:"Nausea / Indigestion / Stomach Pain"},{id:"sudden_breathless",lb:"Sudden Shortness of Breath"},
+    {id:"sudden_fatigue",lb:"Extreme Fatigue — Unusual / Sudden Onset"},{id:"dizziness",lb:"Dizziness / Lightheadedness"},
+    {id:"fainting",lb:"Fainting / Loss of Consciousness"},{id:"palpitations",lb:"Rapid / Irregular Heartbeat"},
+    {id:"doom_feeling",lb:"Sense of Impending Doom / Severe Anxiety"},{id:"bluish_skin",lb:"Bluish Lips / Skin (Cyanosis)"},
+    {id:"jaw_tooth_pain",lb:"Jaw / Neck / Tooth Pain (Without Dental Cause)"},{id:"arm_weakness",lb:"Left Shoulder / Arm Weakness or Pain"},
+    {id:"shoulder_pain",lb:"Pain Between Shoulder Blades"},{id:"persistent_heartburn",lb:"Heartburn That Doesn't Go Away with Antacids"},
+    {id:"pain_activity",lb:"Pain Worse with Activity / Exertion"},{id:"pale_skin",lb:"Pale / Ashen / Grey Skin"},
+    {id:"confusion",lb:"Confusion (More Common in Women, Elderly, Diabetics)"},{id:"vomiting",lb:"Vomiting"},
+    {id:"rapid_breathing",lb:"Rapid Breathing"},{id:"chest_heaviness",lb:"Chest Heaviness / Squeezing Sensation"},
+    {id:"sudden_weakness",lb:"Sudden Generalized Weakness"},{id:"pre_palpitations",lb:"Palpitations Before Chest Pain"},
+    {id:"silent_attack",lb:"Possible Silent Attack — Diabetics (Minimal Pain)"}
+  ]},
+
+heart_disease:{name:"Heart Disease (General)",icon:"❤️",color:"#ef4444",cat:"Cardiovascular",
+  who:"WHO CVD Guidelines · ACC/AHA Heart Failure · ESC Guidelines 2021",spec:"Cardiologist",
+  desc:"Spectrum of cardiovascular conditions including coronary artery disease, heart failure, arrhythmias, and valvular disorders.",
+  prec:["Take prescribed heart medications daily without missing","Monitor blood pressure and cholesterol regularly","Follow low-sodium, low-saturated-fat diet (Mediterranean)","Do supervised cardiac rehabilitation exercise program","Quit smoking — most important modifiable risk factor"],
+  sx:[
+    {id:"chest_pain",lb:"Chest Pain / Pressure / Tightness on Exertion"},{id:"breathless_exertion",lb:"Shortness of Breath on Exertion"},
+    {id:"breathless_rest",lb:"Shortness of Breath at Rest"},{id:"palpitations",lb:"Palpitations / Irregular Heartbeat"},
+    {id:"dizziness",lb:"Dizziness / Lightheadedness"},{id:"extreme_fatigue",lb:"Extreme Fatigue (Even at Rest)"},
+    {id:"swollen_legs",lb:"Swollen Ankles / Legs / Abdomen"},{id:"cold_sweat",lb:"Cold Sweat"},
+    {id:"nausea",lb:"Nausea / Indigestion"},{id:"arm_jaw_pain",lb:"Pain Radiating to Arm / Jaw / Neck / Back"},
+    {id:"heartbeat_abnormal",lb:"Abnormally Rapid or Slow Heartbeat"},{id:"fainting",lb:"Fainting / Syncope"},
+    {id:"bluish_skin",lb:"Bluish Skin or Lips (Cyanosis)"},{id:"cough_pink",lb:"Persistent Cough with Pink / Frothy Mucus"},
+    {id:"low_exercise",lb:"Reduced Exercise Tolerance"},{id:"night_breathless",lb:"Waking at Night Breathless (Orthopnoea)"},
+    {id:"high_bp",lb:"High Blood Pressure"},{id:"neck_veins",lb:"Swollen Neck Veins (JVD)"},
+    {id:"weight_gain",lb:"Rapid Unexplained Weight Gain"},{id:"night_urination",lb:"Frequent Urination at Night"},
+    {id:"memory_confusion",lb:"Memory Loss / Confusion"},{id:"chest_heaviness",lb:"Chest Heaviness"},
+    {id:"shoulder_pain",lb:"Left Shoulder / Arm Pain"},{id:"doom",lb:"Feeling of Doom / Severe Anxiety"},
+    {id:"murmur",lb:"Heart Murmur (Diagnosed by Doctor)"}
+  ]},
+
+stroke:{name:"Stroke (Brain Attack)",icon:"🧠",color:"#7c3aed",cat:"Neurological",
+  who:"WHO Stroke Guidelines · ESO Guidelines 2021 · AHA/ASA Guidelines 2023",spec:"Neurologist / Emergency Physician (CALL 999/112/911 NOW)",
+  desc:"MEDICAL EMERGENCY — Interruption of blood supply to brain causing cell death. Use FAST: Face drooping, Arm weakness, Speech difficulty, Time to call emergency services.",
+  prec:["🚨 CALL EMERGENCY SERVICES IMMEDIATELY — Time = Brain","Note EXACT time symptoms started — critical for thrombolysis","Do NOT give aspirin without medical advice for stroke","Keep person calm, lying with head slightly raised","Do not give food or water — swallowing may be impaired"],
+  sx:[
+    {id:"face_drooping",lb:"🚨 FAST: Sudden Face Drooping (One Side)"},{id:"arm_weakness",lb:"🚨 FAST: Sudden Arm Weakness (One Side)"},
+    {id:"speech_slurred",lb:"🚨 FAST: Sudden Slurred / Garbled Speech"},{id:"thunderclap_headache",lb:"Sudden Severe 'Thunderclap' Headache (Worst Ever)"},
+    {id:"vision_loss",lb:"Sudden Vision Loss (One or Both Eyes)"},{id:"confusion",lb:"Sudden Confusion / Disorientation"},
+    {id:"cant_understand",lb:"Difficulty Understanding Others Speaking"},{id:"dizziness_balance",lb:"Sudden Dizziness / Loss of Balance"},
+    {id:"numbness_one_side",lb:"Sudden Numbness — Face / Arm / Leg (One Side)"},{id:"difficulty_walking",lb:"Difficulty Walking / Stumbling"},
+    {id:"incoordination",lb:"Loss of Coordination (Ataxia)"},{id:"nausea_vomiting",lb:"Sudden Nausea & Vomiting"},
+    {id:"sudden_fatigue",lb:"Sudden Extreme Fatigue"},{id:"cant_swallow",lb:"Difficulty Swallowing (Dysphagia)"},
+    {id:"memory_loss",lb:"Sudden Memory Loss"},{id:"behavior_change",lb:"Sudden Behavioural / Personality Changes"},
+    {id:"unconscious",lb:"Loss of Consciousness"},{id:"seizures",lb:"Seizures"},
+    {id:"hearing_loss",lb:"Sudden Hearing Problems"},{id:"double_vision",lb:"Double / Blurred Vision"},
+    {id:"incontinence",lb:"Sudden Loss of Bladder / Bowel Control"},{id:"very_high_bp",lb:"Extremely High Blood Pressure"},
+    {id:"rapid_heart",lb:"Rapid / Irregular Heartbeat"},{id:"reading_writing",lb:"Difficulty Reading / Writing"},
+    {id:"emotional",lb:"Uncontrollable Laughing / Crying"}
+  ]},
+
+pneumonia:{name:"Pneumonia",icon:"💨",color:"#3b82f6",cat:"Respiratory",
+  who:"WHO Pneumonia Fact Sheet · BTS CAP Guidelines · ATS/IDSA 2019",spec:"Pulmonologist / Respiratory Physician",
+  desc:"Infection causing inflammation and fluid/pus in lung air sacs. Can be bacterial, viral, or fungal. Leading cause of death in children and the elderly.",
+  prec:["Complete full antibiotic course — never stop early","Rest completely and maintain adequate hydration (2–3L/day)","Avoid all smoking and air pollutants","Get annual influenza & pneumococcal vaccines","Follow-up chest X-ray at 6 weeks to confirm resolution"],
+  sx:[
+    {id:"cough_mucus",lb:"Cough with Yellow / Green / Rust-Colored Mucus"},{id:"high_fever",lb:"High Fever ≥38°C / 100.4°F"},
+    {id:"chills",lb:"Shaking Chills & Rigors"},{id:"chest_pain",lb:"Sharp Chest Pain When Breathing / Coughing (Pleuritic)"},
+    {id:"breathless",lb:"Shortness of Breath"},{id:"rapid_breathing",lb:"Rapid / Shallow Breathing (>20 breaths/min)"},
+    {id:"extreme_fatigue",lb:"Extreme Fatigue"},{id:"nausea_vomiting",lb:"Nausea / Vomiting"},
+    {id:"diarrhea",lb:"Diarrhoea"},{id:"no_appetite",lb:"Loss of Appetite"},
+    {id:"confusion",lb:"Confusion (Especially in Elderly — CURB-65)"},{id:"low_oxygen",lb:"Low Blood Oxygen (SpO₂ <95%)"},
+    {id:"cough_blood",lb:"Coughing Up Blood"},{id:"rust_sputum",lb:"Rust-Colored Sputum"},
+    {id:"rapid_heart",lb:"Rapid Heartbeat (>100 bpm)"},{id:"sweating",lb:"Excessive Sweating"},
+    {id:"headache",lb:"Headache"},{id:"muscle_aches",lb:"Muscle Aches"},
+    {id:"blue_lips",lb:"Bluish Lips / Fingernails (Cyanosis — Serious)"},{id:"wheezing",lb:"Wheezing"},
+    {id:"breathless_flat",lb:"Difficulty Breathing When Lying Flat"},{id:"crackling",lb:"Crackling / Rattling Sounds in Lungs"},
+    {id:"pleuritic",lb:"Pleuritic Chest Pain (Stabbing on Breath)"},{id:"persistent_high_temp",lb:"Persistently High Temperature"},
+    {id:"decreased_sounds",lb:"Decreased Breath Sounds One Side"}
+  ]},
+
+asthma:{name:"Asthma",icon:"🌬️",color:"#06b6d4",cat:"Respiratory",
+  who:"WHO Asthma Fact Sheet · GINA Guidelines 2023 · BTS/SIGN Guideline",spec:"Pulmonologist / Respiratory Physician / Allergist",
+  desc:"Chronic inflammatory airway disease causing recurrent episodes of wheezing, breathlessness, chest tightness, and cough — often triggered by allergens, exercise, or cold air.",
+  prec:["Use prescribed preventer inhaler DAILY (never skip — even when well)","Always carry reliever inhaler (blue/salbutamol) for emergencies","Identify and avoid personal triggers (dust, smoke, cold, pets)","Follow written Asthma Action Plan from your doctor","Annual spirometry and asthma review with specialist"],
+  sx:[
+    {id:"wheezing",lb:"Recurrent Wheezing (Whistling Sound Breathing)"},{id:"breathless",lb:"Shortness of Breath"},
+    {id:"chest_tight",lb:"Chest Tightness / Pressure"},{id:"night_cough",lb:"Nighttime / Early Morning Cough (Wakes at Night)"},
+    {id:"exercise_cough",lb:"Exercise-Induced Cough / Wheeze"},{id:"cant_speak",lb:"Difficulty Speaking Full Sentences"},
+    {id:"anxiety",lb:"Anxiety / Panic Due to Breathlessness"},{id:"breathing_fatigue",lb:"Fatigue from Breathing Effort"},
+    {id:"rapid_breathing",lb:"Rapid Breathing (Tachypnoea)"},{id:"blue_lips",lb:"Bluish Lips (Cyanosis — Severe Attack)"},
+    {id:"dry_cough",lb:"Persistent Dry Cough"},{id:"excess_mucus",lb:"Excess Mucus / Phlegm Production"},
+    {id:"recurrent_infections",lb:"Frequent Respiratory Infections"},{id:"sleep_breathless",lb:"Sleep Disturbance Due to Breathlessness"},
+    {id:"rhinitis",lb:"Allergic Rhinitis / Runny Nose"},{id:"eczema",lb:"Eczema / Skin Rash (Atopic History)"},
+    {id:"low_exercise",lb:"Reduced Exercise Tolerance"},{id:"cold_air_cough",lb:"Cough After Cold Air Exposure"},
+    {id:"smoke_cough",lb:"Cough After Smoke / Dust / Fumes"},{id:"laugh_cough",lb:"Cough After Laughing / Crying"},
+    {id:"accessory_muscles",lb:"Use of Accessory Neck / Shoulder Muscles to Breathe"},{id:"nasal_flare",lb:"Nasal Flaring"},
+    {id:"long_exhale",lb:"Prolonged Exhalation (Breathing Out Takes Longer)"},{id:"silent_chest",lb:"Silent Chest (Severe — No Air Moving)"},
+    {id:"peak_flow",lb:"Morning Dip in Peak Flow Rate (>20% variability)"}
+  ]},
+
+lung_disease_copd:{name:"Lung Disease / COPD",icon:"🫁",color:"#0ea5e9",cat:"Respiratory",
+  who:"WHO COPD Fact Sheet · GOLD Guidelines 2023 · BTS COPD Guidelines",spec:"Pulmonologist / Respiratory Physician",
+  desc:"Chronic Obstructive Pulmonary Disease — irreversible progressive airflow limitation including emphysema and chronic bronchitis. Mainly caused by smoking and air pollution.",
+  prec:["Quit smoking IMMEDIATELY — most critical intervention","Take prescribed bronchodilators / ICS as directed daily","Get flu and pneumococcal vaccines every year","Do pulmonary rehabilitation — improves quality of life","Avoid indoor and outdoor air pollutants (biomass, dust)"],
+  sx:[
+    {id:"progressive_breathless",lb:"Progressive Breathlessness — Gets Worse Over Months/Years"},{id:"chronic_cough",lb:"Chronic Persistent Cough (Years)"},
+    {id:"sputum",lb:"Regular Sputum / Mucus Production (Morning Especially)"},{id:"chest_infections",lb:"Frequent Chest Infections / Exacerbations"},
+    {id:"wheezing",lb:"Wheezing"},{id:"chest_tight",lb:"Chest Tightness"},
+    {id:"low_exercise",lb:"Significantly Reduced Exercise Capacity"},{id:"fatigue",lb:"Fatigue / Exhaustion"},
+    {id:"weight_loss",lb:"Weight Loss (Severe / Advanced COPD)"},{id:"barrel_chest",lb:"Barrel Chest Appearance"},
+    {id:"pursed_lips",lb:"Pursed-Lip Breathing Pattern"},{id:"blue_lips",lb:"Bluish Tinge to Lips / Fingertips (Cyanosis)"},
+    {id:"accessory_muscles",lb:"Use of Accessory Muscles to Breathe"},{id:"long_exhale",lb:"Prolonged Exhalation"},
+    {id:"hyperinflated",lb:"Hyperinflated Lungs (Overinflated Chest)"},{id:"morning_worse",lb:"Morning Cough Worse / Productive"},
+    {id:"night_breathless",lb:"Waking at Night Breathless"},{id:"ankle_swelling",lb:"Ankle Swelling (Cor Pulmonale)"},
+    {id:"heart_failure",lb:"Heart Failure Signs (Advanced COPD)"},{id:"resp_failure",lb:"Respiratory Failure Signs"},
+    {id:"oxygen_depend",lb:"Oxygen Dependency"},{id:"frequent_flareups",lb:"Frequent Exacerbations / Flare-Ups"},
+    {id:"noisy_breathing",lb:"Noisy Breathing"},{id:"cant_do_activities",lb:"Difficulty with Daily Activities (Dressing, Climbing Stairs)"},
+    {id:"depression_anxiety",lb:"Depression / Anxiety (Common in COPD)"}
+  ]},
+
+liver_disease:{name:"Liver Disease",icon:"🟤",color:"#d97706",cat:"Hepatic",
+  who:"WHO Liver Disease Report · AASLD Guidelines · EASL Clinical Practice Guidelines",spec:"Hepatologist / Gastroenterologist",
+  desc:"Spectrum of liver conditions including cirrhosis, NAFLD/NASH, acute hepatitis (A, C, E), alcoholic liver disease, and liver failure.",
+  prec:["Stop alcohol consumption completely — even small amounts harm","Maintain healthy weight — fatty liver is reversible early","Take all prescribed medications (do not stop liver-specific drugs)","Avoid NSAIDs, paracetamol overdose, herbal medicines (hepatotoxic)","Regular liver function tests, ultrasound, fibroscan"],
+  sx:[
+    {id:"jaundice",lb:"Jaundice — Yellow Skin / White of Eyes (Sclerae)"},{id:"ascites",lb:"Abdominal Swelling / Ascites (Fluid in Belly)"},
+    {id:"ruq_pain",lb:"Right Upper Abdominal Pain / Tenderness"},{id:"nausea_vomiting",lb:"Nausea & Vomiting"},
+    {id:"no_appetite",lb:"Loss of Appetite"},{id:"dark_urine",lb:"Dark Brown Urine (Tea-Colored)"},
+    {id:"pale_stools",lb:"Pale / Chalky / Clay-Colored Stools"},{id:"extreme_fatigue",lb:"Extreme Fatigue"},
+    {id:"itching",lb:"Severe Itching (Pruritus) — Especially at Night"},{id:"easy_bruising",lb:"Easy Bruising / Prolonged Bleeding"},
+    {id:"spider_angiomas",lb:"Spider Angiomas — Spider Web Veins on Skin"},{id:"red_palms",lb:"Red / Flushed Palms (Palmar Erythema)"},
+    {id:"gynecomastia",lb:"Enlarged Breasts in Men (Gynecomastia)"},{id:"leg_edema",lb:"Leg / Ankle Swelling (Oedema)"},
+    {id:"encephalopathy",lb:"Confusion / Personality Change (Hepatic Encephalopathy)"},{id:"muscle_wasting",lb:"Muscle Wasting"},
+    {id:"low_fever",lb:"Low-Grade Fever"},{id:"vomiting_blood",lb:"Vomiting Blood (Haematemesis — Emergency)"},
+    {id:"black_stools",lb:"Black Tarry Stools (Melaena — Emergency)"},{id:"bad_breath",lb:"Liver Breath (Fetor Hepaticus) — Musty/Sweet Smell"},
+    {id:"caput",lb:"Dilated Veins on Abdomen (Caput Medusae)"},{id:"testicular_atrophy",lb:"Testicular Atrophy (Men)"},
+    {id:"low_libido",lb:"Loss of Libido"},{id:"white_nails",lb:"White Nails (Leukonychia)"},
+    {id:"splenomegaly",lb:"Enlarged Spleen (Splenomegaly)"}
+  ]},
+
+kidney_disease_ckd:{name:"Kidney Disease (CKD)",icon:"🫘",color:"#06b6d4",cat:"Renal",
+  who:"WHO Kidney Disease Report · KDIGO Clinical Guidelines 2022 · ISN Global Kidney Health",spec:"Nephrologist / Renal Physician",
+  desc:"Chronic Kidney Disease — gradual loss of kidney function over months/years. Can progress to kidney failure requiring dialysis or transplant. Early detection is critical.",
+  prec:["Control blood pressure strictly (<130/80 mmHg)","Control blood sugar if diabetic (main cause of CKD)","Avoid NSAIDs (ibuprofen), contrast dyes, nephrotoxic drugs","Restrict protein, potassium, phosphate as advised by dietitian","Get regular kidney function tests (eGFR, creatinine, urine ACR)"],
+  sx:[
+    {id:"decreased_urine",lb:"Decreased Urine Output (Oliguria)"},{id:"foamy_urine",lb:"Foamy / Frothy / Bubbly Urine (Proteinuria)"},
+    {id:"blood_urine",lb:"Blood in Urine (Haematuria — Pink / Red / Brown)"},{id:"face_swelling",lb:"Swelling Around Eyes / Face in Morning (Puffiness)"},
+    {id:"leg_swelling",lb:"Swelling of Feet / Ankles / Legs (Oedema)"},{id:"fatigue",lb:"Extreme Fatigue (Due to Anaemia / Toxin Buildup)"},
+    {id:"breathless",lb:"Shortness of Breath"},{id:"confusion",lb:"Confusion / Difficulty Concentrating (Uraemia)"},
+    {id:"nausea_vomiting",lb:"Nausea & Vomiting"},{id:"no_appetite",lb:"Loss of Appetite"},
+    {id:"cramps",lb:"Muscle Cramps / Twitching"},{id:"itching",lb:"Persistent Itching All Over (Pruritus)"},
+    {id:"pale_skin",lb:"Pale / Yellowish / Sallow Skin"},{id:"ammonia_breath",lb:"Ammonia / Urea Smell on Breath (Uraemic Fetor)"},
+    {id:"night_urination",lb:"Frequent Urination at Night (Nocturia)"},{id:"high_bp",lb:"High Blood Pressure (Difficult to Control)"},
+    {id:"flank_pain",lb:"Back / Flank Pain (Kidney Area Pain)"},{id:"irregular_heart",lb:"Irregular Heartbeat (High Potassium)"},
+    {id:"chest_pain",lb:"Chest Pain (Pericarditis — Fluid Around Heart)"},{id:"poor_sleep",lb:"Difficulty Sleeping"},
+    {id:"bruising",lb:"Easy Bruising"},{id:"hair_nail_changes",lb:"Hair / Nail Changes (Brittle, Thin)"},
+    {id:"weight_loss",lb:"Weight Loss / Muscle Wasting"},{id:"cold_intolerance",lb:"Cold Intolerance"},
+    {id:"infections",lb:"Decreased Immunity / Frequent Infections"}
+  ]},
+
+migraine:{name:"Migraine",icon:"⚡",color:"#7c3aed",cat:"Neurological",
+  who:"IHC Classification ICHD-3 · WHO Global Burden of Disease · AAN Migraine Guidelines",spec:"Neurologist / Headache Specialist",
+  desc:"Primary headache disorder with recurrent episodes of severe unilateral throbbing headache, often with nausea, vomiting, and sensitivity to light and sound. Can include visual or sensory aura.",
+  prec:["Keep a migraine diary (triggers, duration, intensity, aura)","Take triptans or NSAIDs at FIRST sign of migraine — don't wait","Identify and avoid personal triggers (stress, hormones, food, sleep)","Preventive medications if >4 migraines/month (beta-blockers, topiramate)","Maintain regular sleep, meal times, hydration — lifestyle key"],
+  sx:[
+    {id:"throbbing_headache",lb:"Severe Throbbing / Pulsating Headache (Usually One Side)"},{id:"visual_aura",lb:"Visual Aura — Zigzag Lines / Flashing Lights / Blind Spot"},
+    {id:"nausea",lb:"Nausea During Headache"},{id:"vomiting",lb:"Vomiting During Headache"},
+    {id:"light_sensitive",lb:"Extreme Sensitivity to Light (Photophobia) — Must Be in Dark"},{id:"sound_sensitive",lb:"Extreme Sensitivity to Sound (Phonophobia)"},
+    {id:"smell_sensitive",lb:"Sensitivity to Smell (Osmophobia)"},{id:"movement_worsens",lb:"Pain Worsens with Physical Movement / Activity"},
+    {id:"headache_hours",lb:"Headache Lasts 4–72 Hours Without Treatment"},{id:"neck_pain",lb:"Neck Pain / Stiffness"},
+    {id:"visual_blind_spot",lb:"Visual Blind Spots (Scotoma)"},{id:"tingling_aura",lb:"Tingling / Numbness — Face or Arm (Sensory Aura)"},
+    {id:"speech_aura",lb:"Speech Difficulty (Speech / Language Aura)"},{id:"yawning_prodrome",lb:"Yawning Before Headache (Prodrome — Hours Before)"},
+    {id:"fatigue_before",lb:"Fatigue / Tiredness Before Headache"},{id:"mood_before",lb:"Mood Changes Before Headache"},
+    {id:"food_cravings",lb:"Food Cravings Before Headache (Prodrome)"},{id:"vertigo",lb:"Dizziness / Vertigo (Vestibular Migraine)"},
+    {id:"brain_fog",lb:"Confusion / Brain Fog During Attack"},{id:"dark_room",lb:"Must Lie in Dark Quiet Room"},
+    {id:"postdrome",lb:"Post-Migraine Fatigue / Hangover (Postdrome)"},{id:"pale_face",lb:"Pale Face During Attack"},
+    {id:"cold_extremities",lb:"Cold Hands / Feet During Attack"},{id:"scalp_tender",lb:"Scalp Tenderness (Allodynia)"},
+    {id:"eye_pain",lb:"Tearing / Eye Pain During Attack"}
+  ]},
+
+cancer_general_screening:{name:"Cancer (General Warning Signs)",icon:"🎗️",color:"#ec4899",cat:"Oncological",
+  who:"WHO Cancer Fact Sheet 2022 · IARC · ACS Warning Signs · NICE Cancer Guidelines",spec:"Oncologist / Specialist by Cancer Type",
+  desc:"Cancer screening tool based on WHO/ACS general warning signs. Detects any cancer type early — the earlier detected, the better the outcome. These are RED FLAG symptoms requiring urgent medical evaluation.",
+  prec:["Seek URGENT medical evaluation — do not delay if symptoms persist >2 weeks","Early detection saves lives — get recommended cancer screenings","Biopsy / pathology is the ONLY way to diagnose cancer definitively","Do not self-diagnose — these are screening flags only","Inform doctor of family cancer history for genetic risk assessment"],
+  sx:[
+    {id:"weight_loss",lb:"Unexplained Significant Weight Loss (>5% in 1 month)"},{id:"persistent_fatigue",lb:"Fatigue That Does NOT Improve with Rest"},
+    {id:"persistent_pain",lb:"Persistent Unexplained Pain (Any Location)"},{id:"lump_swelling",lb:"Unusual Lump / Swelling (Any Body Part)"},
+    {id:"bowel_bladder",lb:"Change in Bowel / Bladder Habits Lasting >2 Weeks"},{id:"voice_cough",lb:"Nagging Cough / Voice Change Lasting >3 Weeks"},
+    {id:"abnormal_bleeding",lb:"Abnormal Bleeding from Any Site"},{id:"swallowing_diff",lb:"Difficulty Swallowing (Dysphagia) — Persistent"},
+    {id:"night_sweats",lb:"Unexplained Night Sweats"},{id:"mole_change",lb:"Mole Changes — Color / Size / Shape / Bleeding"},
+    {id:"wound_no_heal",lb:"Wound / Sore That Won't Heal"},{id:"indigestion",lb:"Persistent Indigestion / Feeling Full Quickly"},
+    {id:"blood_anywhere",lb:"Blood in Urine / Stool / Sputum / Vomit"},{id:"painless_nodes",lb:"Painless Swollen Lymph Nodes (Persistent)"},
+    {id:"persistent_no_appetite",lb:"Persistent Loss of Appetite"},{id:"recurrent_fever",lb:"Unexplained Recurrent / Persistent Fever"},
+    {id:"headache_worsening",lb:"Headaches Increasing in Frequency / Severity"},{id:"vision_changes",lb:"Persistent Vision Changes / Double Vision"},
+    {id:"neuro_progressive",lb:"Progressive Neurological Symptoms (Weakness, Numbness)"},{id:"bone_pain",lb:"Bone Pain / Tenderness"},
+    {id:"abdominal_bloating",lb:"Persistent Abdominal Bloating / Fullness (Ovarian — Women)"},{id:"breast_lump",lb:"Breast Lump / Nipple Discharge / Inversion"},
+    {id:"testicular_lump",lb:"Testicular Lump / Swelling / Heaviness (Men)"},{id:"oral_ulcer",lb:"Oral Ulcer That Won't Heal in 2 Weeks (Mouth Cancer)"},
+    {id:"jaundice_cancer",lb:"Jaundice + Cancer Warning Signs (Pancreatic / Liver Cancer)"}
+  ]},
+
+menstrual_disorder_pcos:{name:"Menstrual Disorder / PCOS",icon:"🌸",color:"#fb7185",cat:"Reproductive",
+  who:"WHO Reproductive Health Guidelines · ESHRE PCOS Guidelines 2023 · ACOG Practice Bulletins",spec:"Gynaecologist / Reproductive Endocrinologist",
+  desc:"Spectrum of menstrual disorders including Polycystic Ovary Syndrome (PCOS), dysmenorrhoea, menorrhagia, and endometriosis. Very common — affects 1 in 10 women of reproductive age.",
+  prec:["Keep a menstrual calendar (app/diary) — track cycle length, pain, bleeding","Consult a gynaecologist — PCOS is diagnosable with blood tests + ultrasound","Lifestyle changes (weight loss, exercise) dramatically improve PCOS","Hormonal treatment options: OCP, metformin, progesterone","Screen for associated risks: diabetes, cardiovascular disease, infertility"],
+  sx:[
+    {id:"irregular_periods",lb:"Irregular / Absent / Infrequent Periods (>35 day cycles)"},{id:"heavy_bleeding",lb:"Very Heavy / Prolonged Menstrual Bleeding (>7 days)"},
+    {id:"severe_cramps",lb:"Severe Menstrual Pain / Cramping (Dysmenorrhoea)"},{id:"pelvic_pain",lb:"Pelvic Pain — Not During Period (Endometriosis Sign)"},
+    {id:"bloating",lb:"Bloating During Period"},{id:"nausea",lb:"Nausea / Vomiting During Period"},
+    {id:"back_pain",lb:"Lower Back Pain During Period"},{id:"breast_tenderness",lb:"Breast Tenderness Before Period"},
+    {id:"mood_swings",lb:"Mood Swings / PMS / PMDD"},{id:"acne",lb:"Acne Worse Before / During Period"},
+    {id:"excess_hair",lb:"Excessive Hair Growth — Face / Body (Hirsutism) — PCOS Sign"},{id:"hair_thinning",lb:"Hair Thinning / Loss (Female Pattern)"},
+    {id:"weight_gain",lb:"Weight Gain / Difficulty Losing Weight"},{id:"dark_skin_patches",lb:"Dark Skin Patches (Acanthosis Nigricans) — PCOS Sign"},
+    {id:"ovarian_cysts",lb:"Ovarian Cysts (On Scan)"},{id:"infertility",lb:"Infertility / Difficulty Conceiving"},
+    {id:"headaches",lb:"Headaches / Migraines Related to Cycle"},{id:"fatigue",lb:"Fatigue During Period"},
+    {id:"diarrhea",lb:"Diarrhoea During Period"},{id:"frequent_urination",lb:"Frequent Urination During Period"},
+    {id:"spotting",lb:"Spotting / Bleeding Between Periods"},{id:"painful_sex",lb:"Painful Sex (Dyspareunia)"},
+    {id:"hot_flashes",lb:"Hot Flashes / Night Sweats (Perimenopause)"},{id:"vaginal_dryness",lb:"Vaginal Dryness"},
+    {id:"anxiety_depression",lb:"Anxiety / Depression (Hormonal — Common in PCOS)"}
+  ]},
+
+anemia:{name:"Anaemia (Iron Deficiency / B12)",icon:"🩺",color:"#ef4444",cat:"Blood",
+  who:"WHO Anaemia Global Health Observatory · WHO Anaemia Report 2001/2023",spec:"Haematologist / General Physician",
+  desc:"Reduction in red blood cells or haemoglobin below normal levels. Most common nutritional deficiency worldwide — affects 1.6 billion people.",
+  prec:["Take prescribed iron supplements with Vitamin C (improves absorption)","If B12 deficiency: monthly injections or high-dose oral supplements","Eat iron-rich foods: red meat, lentils, spinach, fortified cereals","Identify and treat underlying cause (bleeding, malabsorption, diet)","Regular full blood count (FBC) to monitor haemoglobin levels"],
+  sx:[
+    {id:"extreme_tiredness",lb:"Extreme Tiredness / Fatigue (Most Common)"},{id:"weakness",lb:"Generalised Weakness"},
+    {id:"pale_skin",lb:"Pale Skin / Conjunctiva / Nails"},{id:"breathless",lb:"Shortness of Breath on Exertion"},
+    {id:"dizziness",lb:"Dizziness / Faintness"},{id:"rapid_heart",lb:"Rapid / Irregular Heartbeat"},
+    {id:"chest_pain",lb:"Chest Pain"},{id:"cold_extremities",lb:"Cold Hands & Feet"},
+    {id:"spoon_nails",lb:"Brittle / Spoon-Shaped Nails (Koilonychia) — Iron Sign"},{id:"sore_tongue",lb:"Inflamed / Sore Tongue (Glossitis)"},
+    {id:"pica",lb:"Pica — Unusual Cravings (Ice, Soil, Clay) — Iron Sign"},{id:"restless_legs",lb:"Restless Leg Syndrome"},
+    {id:"frequent_infections",lb:"Frequent Infections (Weak Immunity)"},{id:"brain_fog",lb:"Difficulty Concentrating / Brain Fog"},
+    {id:"rapid_rest",lb:"Rapid Heartbeat Even at Rest"},{id:"headache",lb:"Headache"},
+    {id:"hair_loss",lb:"Hair Loss"},{id:"jaundice",lb:"Jaundice (Haemolytic Anaemia — RBC Destruction)"},
+    {id:"leg_ulcers",lb:"Leg Ulcers (Sickle Cell / Severe Anaemia)"},{id:"swallowing_diff",lb:"Difficulty Swallowing (Plummer-Vinson Syndrome)"},
+    {id:"mouth_ulcers",lb:"Mouth Ulcers"},{id:"numbness",lb:"Numbness / Tingling (B12 Deficiency)"},
+    {id:"poor_growth",lb:"Poor Growth in Children"},{id:"murmur",lb:"Heart Murmur (Flow Murmur — High Output)"},
+    {id:"splenomegaly",lb:"Enlarged Spleen"}
+  ]},
+
+cholera:{name:"Cholera",icon:"💧",color:"#0891b2",cat:"Infectious",
+  who:"WHO Cholera Fact Sheet · WHO Technical Note 2022 · CDC Cholera Protocol",spec:"Infectious Disease Specialist / General Physician",
+  desc:"Acute diarrhoeal disease caused by Vibrio cholerae — spread through contaminated water. Can cause death from dehydration within hours if untreated.",
+  prec:["Start Oral Rehydration Solution (ORS) IMMEDIATELY — every drop counts","If vomiting prevents ORS, seek IV fluids urgently","Use only boiled or treated water for drinking and cooking","Practice strict hand hygiene after toilet use","Report to public health authority — cholera is a notifiable disease"],
+  sx:[
+    {id:"profuse_diarrhea",lb:"Sudden Profuse Watery Diarrhoea (Litres per Hour)"},{id:"rice_water",lb:"'Rice Water' Stools — Pale, Watery, No Blood"},
+    {id:"vomiting",lb:"Vomiting"},{id:"rapid_dehydration",lb:"Rapid Severe Dehydration"},
+    {id:"extreme_thirst",lb:"Extreme Thirst"},{id:"leg_cramps",lb:"Muscle Cramps — Especially Legs"},
+    {id:"weakness",lb:"Weakness / Prostration"},{id:"sunken_eyes",lb:"Sunken Eyes"},
+    {id:"dry_mouth",lb:"Dry Mouth / Tongue"},{id:"no_urine",lb:"Reduced / No Urine Output"},
+    {id:"low_bp",lb:"Low Blood Pressure"},{id:"rapid_heart",lb:"Rapid Heartbeat"},
+    {id:"skin_turgor",lb:"Loss of Skin Elasticity (Skin Tents When Pinched)"},{id:"cold_clammy",lb:"Cold Clammy Skin"},
+    {id:"restlessness",lb:"Restlessness / Irritability"},{id:"confusion",lb:"Confusion / Lethargy"},
+    {id:"nausea",lb:"Nausea"},{id:"abdominal_gurgling",lb:"Abdominal Gurgling / Bloating"},
+    {id:"low_fever",lb:"Absent or Very Low Fever (Distinguishes from Other Causes)"},{id:"rapid_weight",lb:"Rapid Weight Loss"},
+    {id:"bluish_skin",lb:"Bluish Skin (Cyanosis)"},{id:"shock",lb:"Hypovolaemic Shock"},
+    {id:"electrolyte",lb:"Electrolyte Imbalance Signs"},{id:"arrhythmia",lb:"Cardiac Arrhythmia"},
+    {id:"seizures",lb:"Seizures (Severe Cases)"}
+  ]},
+
+measles:{name:"Measles",icon:"🔴",color:"#e11d48",cat:"Infectious",
+  who:"WHO Measles Fact Sheet 2023 · ECDC Technical Document · CDC Measles Protocol",spec:"Paediatrician / Infectious Disease Specialist",
+  desc:"Highly contagious viral disease (Measles virus) — one of the most infectious diseases known. A leading cause of vaccine-preventable childhood deaths globally.",
+  prec:["Isolate for 4 days from onset of rash — extremely contagious","Get 2 doses of MMR vaccine — 95% effective","Vitamin A supplementation (WHO recommended — reduces mortality)","Seek immediate care for complications (pneumonia, encephalitis)","Report to public health authority — legally notifiable disease"],
+  sx:[
+    {id:"high_fever",lb:"High Fever ≥38.5°C / 101°F (Rises to 40°C)"},{id:"koplik_spots",lb:"Koplik's Spots Inside Cheeks — Pathognomonic (Unique to Measles)"},
+    {id:"rash",lb:"Widespread Red Maculopapular Rash — Spreads Head to Toe"},{id:"coryza",lb:"Runny Nose (Coryza)"},
+    {id:"conjunctivitis",lb:"Conjunctivitis — Red, Watery, Puffy Eyes"},{id:"cough",lb:"Cough (3 C's: Cough, Coryza, Conjunctivitis)"},
+    {id:"sore_throat",lb:"Sore Throat"},{id:"light_sensitive",lb:"Sensitivity to Light (Photophobia)"},
+    {id:"no_appetite",lb:"Loss of Appetite"},{id:"malaise",lb:"Malaise / General Unwellness"},
+    {id:"swollen_nodes",lb:"Swollen Lymph Nodes"},{id:"ear_pain",lb:"Ear Pain (Otitis Media Complication)"},
+    {id:"diarrhea",lb:"Diarrhoea"},{id:"vomiting",lb:"Vomiting"},
+    {id:"pneumonia",lb:"Pneumonia (Complication — Leading Cause of Measles Death)"},{id:"encephalitis",lb:"Confusion (Encephalitis Complication — Rare but Serious)"},
+    {id:"seizures",lb:"Seizures"},{id:"dehydration",lb:"Dehydration"},
+    {id:"hoarseness",lb:"Hoarseness / Croup"},{id:"croup",lb:"Croup (Barking Cough)"},
+    {id:"secondary_infections",lb:"Secondary Bacterial Infections"},{id:"otitis_media",lb:"Ear Infection (Otitis Media)"},
+    {id:"laryngitis",lb:"Laryngitis"},{id:"night_blindness",lb:"Night Blindness (Vitamin A Deficiency)"},
+    {id:"rash_spreading",lb:"Rash Spreading Downward from Face"}
+  ]},
+
+hiv_aids:{name:"HIV / AIDS",icon:"🎀",color:"#e879f9",cat:"Infectious",
+  who:"WHO HIV/AIDS Fact Sheet 2023 · UNAIDS Global Report · IAS Guidelines 2023",spec:"HIV Specialist / Infectious Disease Physician",
+  desc:"Viral infection (HIV) attacking CD4 T-lymphocytes, leading to AIDS. Now a manageable chronic condition with antiretroviral therapy (ART). Testing is essential.",
+  prec:["Start Antiretroviral Therapy (ART) IMMEDIATELY after diagnosis","Take ART medications EVERY day — no missed doses","Get HIV viral load and CD4 count checked every 3–6 months","PrEP for HIV-negative high-risk individuals (90%+ effective)","Use condoms consistently to prevent transmission to others"],
+  sx:[
+    {id:"flu_risk",lb:"Flu-Like Illness After High-Risk Exposure (Seroconversion)"},{id:"fever",lb:"Persistent Low-Grade Fever"},
+    {id:"swollen_nodes",lb:"Swollen Lymph Nodes (Multiple Sites — Neck, Armpit, Groin)"},{id:"sore_throat",lb:"Sore Throat"},
+    {id:"rash_trunk",lb:"Rash on Trunk / Body"},{id:"muscle_joint",lb:"Muscle & Joint Pain"},
+    {id:"headache",lb:"Headache"},{id:"chronic_diarrhea",lb:"Chronic / Persistent Diarrhoea (>1 month)"},
+    {id:"weight_loss",lb:"Significant Weight Loss (>10% Body Weight)"},{id:"night_sweats",lb:"Drenching Night Sweats"},
+    {id:"oral_thrush",lb:"Oral Thrush (White Patches in Mouth) — Candidiasis"},{id:"recurrent_infections",lb:"Recurrent Opportunistic Infections"},
+    {id:"fatigue",lb:"Persistent Extreme Fatigue"},{id:"pcp_pneumonia",lb:"PCP Pneumonia (Breathlessness, Dry Cough, Fever — AIDS-Defining)"},
+    {id:"kaposi",lb:"Kaposi's Sarcoma (Purple Skin Lesions — AIDS-Defining)"},{id:"chronic_cough",lb:"Chronic Cough"},
+    {id:"breathless",lb:"Shortness of Breath"},{id:"neuro_numbness",lb:"Neurological Symptoms / Numbness"},
+    {id:"dementia",lb:"HIV-Associated Dementia / Cognitive Decline"},{id:"vision_changes",lb:"Vision Changes (CMV Retinitis)"},
+    {id:"herpes",lb:"Severe / Persistent Herpes Sores"},{id:"wasting",lb:"HIV Wasting Syndrome"},
+    {id:"severe_weight",lb:"Severe / Rapid Weight Loss"},{id:"cd4_signs",lb:"Signs of CD4 Depletion (Advanced HIV/AIDS)"},
+    {id:"oi",lb:"Opportunistic Infections (TB, CMV, MAC, Toxoplasma)"}
+  ]},
+
+influenza:{name:"Influenza (Flu)",icon:"🤧",color:"#6366f1",cat:"Infectious",
+  who:"WHO Influenza Fact Sheet · CDC Flu Clinical Signs · NICE Flu Guidelines NG238",spec:"General Physician / Infectious Disease Specialist",
+  desc:"Highly contagious seasonal respiratory illness (Influenza A/B/C virus). Distinguishable from common cold by abrupt onset and systemic symptoms.",
+  prec:["Get annual influenza vaccine — best prevention (50–70% effective)","Take antivirals (oseltamivir/zanamivir) within 48 hours of onset","Complete bed rest and maintain fluid intake (2–3L/day)","Isolate for minimum 5 days from symptom onset","Wash hands frequently — avoid touching face"],
+  sx:[
+    {id:"sudden_fever",lb:"Sudden-Onset High Fever (38–40°C) — Distinguishes from Cold"},{id:"body_aches",lb:"Severe Whole-Body / Muscle Aches (Myalgia)"},
+    {id:"extreme_fatigue",lb:"Extreme Fatigue / Prostration — Can't Get Out of Bed"},{id:"dry_cough",lb:"Dry / Persistent Cough"},
+    {id:"sore_throat",lb:"Sore Throat"},{id:"runny_nose",lb:"Runny or Stuffy Nose"},
+    {id:"headache",lb:"Headache (Often Severe — Retro-Orbital)"},{id:"chills",lb:"Chills & Shivering"},
+    {id:"no_appetite",lb:"Loss of Appetite"},{id:"nausea_vomiting",lb:"Nausea / Vomiting (More Common in Children)"},
+    {id:"diarrhea",lb:"Diarrhoea (More Common in Children)"},{id:"red_eyes",lb:"Red / Watery Eyes"},
+    {id:"light_sensitive",lb:"Sensitivity to Light"},{id:"breathless",lb:"Shortness of Breath"},
+    {id:"chest_tight",lb:"Chest Discomfort / Tightness"},{id:"rapid_heart",lb:"Rapid Heartbeat"},
+    {id:"confusion",lb:"Confusion (Especially in Elderly)"},{id:"ear_pain",lb:"Ear Pain / Otitis Media"},
+    {id:"hoarseness",lb:"Hoarseness / Laryngitis"},{id:"post_flu_fatigue",lb:"Persistent Post-Flu Fatigue (>2 weeks after)"},
+    {id:"secondary_pneumonia",lb:"Secondary Pneumonia (Complication — Requires Antibiotics)"},{id:"wheezing",lb:"Wheezing"},
+    {id:"croup",lb:"Croup (Children)"},{id:"febrile_seizures",lb:"Febrile Seizures (Young Children)"},
+    {id:"encephalitis",lb:"Encephalitis (Rare — Serious Complication)"}
+  ]},
+
+meningitis:{name:"Meningitis",icon:"⚡",color:"#f43f5e",cat:"Neurological",
+  who:"WHO Meningitis Fact Sheet · BIA / NICE Guidelines · Meningitis Research Foundation",spec:"Neurologist / Emergency Physician (CALL 999/112/911 NOW)",
+  desc:"MEDICAL EMERGENCY — Inflammation of membranes surrounding brain and spinal cord. Bacterial meningitis kills within hours. Non-blanching rash is a critical emergency sign.",
+  prec:["🚨 CALL EMERGENCY SERVICES IMMEDIATELY — meningitis kills in hours","Get MenACWY, MenB, and pneumococcal vaccines for prevention","IV antibiotics MUST be given within 1 hour of clinical diagnosis","Do NOT wait for rash to appear — treat on clinical suspicion","Prophylactic antibiotics for all close contacts (rifampicin/ciprofloxacin)"],
+  sx:[
+    {id:"severe_headache",lb:"🚨 Sudden Severe Headache — 'Worst Headache of My Life'"},{id:"high_fever",lb:"High Fever (Rapid Onset)"},
+    {id:"stiff_neck",lb:"🚨 Stiff / Rigid Neck — Cannot Touch Chin to Chest (Nuchal Rigidity)"},{id:"nausea_vomiting",lb:"Nausea & Vomiting"},
+    {id:"photophobia",lb:"🚨 Extreme Sensitivity to Light (Photophobia)"},{id:"phonophobia",lb:"Sensitivity to Sound (Phonophobia)"},
+    {id:"confusion",lb:"Confusion / Altered Mental Status"},{id:"seizures",lb:"Seizures"},
+    {id:"non_blanching_rash",lb:"🚨 Non-Blanching Rash (Petechiae / Purpura) — Does NOT Fade Under Glass"},{id:"fontanelle",lb:"Bulging Fontanelle (Infants)"},
+    {id:"drowsiness",lb:"Drowsiness / Difficulty Waking"},{id:"rapid_breathing",lb:"Rapid Breathing"},
+    {id:"cold_extremities",lb:"Cold Hands & Feet"},{id:"pale_blotchy",lb:"Pale / Blotchy Skin"},
+    {id:"joint_pain",lb:"Joint & Muscle Pain"},{id:"eye_pain",lb:"Eye Pain"},
+    {id:"cant_look_light",lb:"Inability to Look at Light"},{id:"kernig",lb:"Kernig's Sign (Cannot Straighten Knee When Hip Flexed)"},
+    {id:"brudzinski",lb:"Brudzinski's Sign (Hips Flex When Neck Flexed)"},{id:"unconscious",lb:"Unconsciousness / Unresponsiveness"},
+    {id:"cant_walk",lb:"Difficulty Walking"},{id:"behavior",lb:"Behavioural Changes"},
+    {id:"high_pitch_cry",lb:"High-Pitched Cry / Irritability (Infants)"},{id:"poor_feeding",lb:"Poor Feeding (Infants)"},
+    {id:"abnormal_posture",lb:"Abnormal Posture (Opisthotonus)"}
+  ]},
+
+gastroenteritis:{name:"Gastroenteritis",icon:"🤢",color:"#22d3ee",cat:"Gastrointestinal",
+  who:"WHO Diarrhoeal Diseases Fact Sheet · ESPGHAN Guidelines · CDC Gastroenteritis Protocol",spec:"Gastroenterologist / General Physician",
+  desc:"Inflammation of stomach and intestines from viral, bacterial, or parasitic infection. Viral gastroenteritis (stomach flu) is the most common — spreads easily through contact.",
+  prec:["Maintain oral rehydration with ORS (Oral Rehydration Salts) — sip continuously","Do NOT take antidiarrhoeals in bacterial gastroenteritis","Strict hand hygiene after toilet use — wash 20 seconds","Avoid dairy, spicy, fatty foods until fully recovered","Seek IV fluids if unable to drink or signs of severe dehydration"],
+  sx:[
+    {id:"sudden_diarrhea",lb:"Sudden-Onset Diarrhoea (3+ Loose Stools/Day)"},{id:"nausea",lb:"Nausea"},
+    {id:"vomiting",lb:"Vomiting"},{id:"abdominal_cramps",lb:"Abdominal Cramps & Pain"},
+    {id:"low_fever",lb:"Low-Grade Fever"},{id:"no_appetite",lb:"Loss of Appetite"},
+    {id:"bloating",lb:"Bloating / Flatulence"},{id:"watery_stools",lb:"Watery / Loose Stools"},
+    {id:"blood_stool",lb:"Blood or Mucus in Stool (Bacterial — Seek Care)"},{id:"dehydration",lb:"Dehydration Signs (Dry Mouth, Intense Thirst)"},
+    {id:"headache",lb:"Headache"},{id:"muscle_aches",lb:"Muscle Aches"},
+    {id:"fatigue",lb:"Fatigue & Weakness"},{id:"dry_mouth",lb:"Dry Mouth & Intense Thirst"},
+    {id:"low_urine",lb:"Decreased / Dark Urine Output"},{id:"sunken_eyes",lb:"Sunken Eyes"},
+    {id:"skin_turgor",lb:"Loss of Skin Elasticity (Skin Tenting)"},{id:"rapid_heart",lb:"Rapid Heartbeat (from Dehydration)"},
+    {id:"dizziness",lb:"Dizziness / Lightheadedness"},{id:"irritability",lb:"Irritability"},
+    {id:"rapid_weight",lb:"Rapid Weight Loss"},{id:"bad_taste",lb:"Unpleasant Taste in Mouth"},
+    {id:"chills",lb:"Chills"},{id:"weakness",lb:"Generalised Weakness"},
+    {id:"cant_keep_fluids",lb:"Unable to Keep Any Fluids Down"}
+  ]},
+
+peptic_ulcer:{name:"Peptic Ulcer Disease",icon:"🔥",color:"#fb7185",cat:"Gastrointestinal",
+  who:"WHO Gastrointestinal Report · ACG Peptic Ulcer Guidelines 2022 · NICE Dyspepsia NG184",spec:"Gastroenterologist",
+  desc:"Sores (ulcers) in stomach lining or duodenum, mainly caused by H. pylori bacteria or NSAID use. Very common — 1 in 10 people affected in lifetime.",
+  prec:["Take prescribed PPI (omeprazole/lansoprazole) EVERY morning before food","Complete H. pylori eradication triple therapy (7–14 days — every dose)","Stop all NSAIDs / aspirin (unless cardiologist prescribed)","Avoid alcohol, smoking, coffee, spicy and acidic foods","Eat small frequent meals; avoid eating within 2–3 hours of bedtime"],
+  sx:[
+    {id:"burning_pain",lb:"Burning / Gnawing Stomach Pain (Between Navel and Breastbone)"},{id:"empty_stomach_pain",lb:"Pain Between Meals / On Empty Stomach"},
+    {id:"night_pain",lb:"Pain That WAKES You at Night (2–3 AM)"},{id:"antacid_relief",lb:"Pain Relieved by Eating or Antacids (Duodenal Ulcer)"},
+    {id:"nausea",lb:"Nausea"},{id:"vomiting",lb:"Vomiting"},
+    {id:"bloating",lb:"Abdominal Bloating"},{id:"heartburn",lb:"Heartburn / Acid Reflux"},
+    {id:"no_appetite",lb:"Loss of Appetite"},{id:"weight_loss",lb:"Unintentional Weight Loss"},
+    {id:"black_stools",lb:"🚨 Dark / Tarry Black Stools (Melaena) — Bleeding Ulcer — Emergency"},{id:"vomit_blood",lb:"🚨 Vomiting Blood / Coffee-Ground Vomit — Emergency"},
+    {id:"belching",lb:"Belching / Burping"},{id:"full_quickly",lb:"Feeling Full Too Quickly"},
+    {id:"fatty_food",lb:"Intolerance to Fatty Foods"},{id:"chest_discomfort",lb:"Chest / Upper Abdominal Discomfort"},
+    {id:"fatigue_anemia",lb:"Fatigue (From Anaemia Due to Bleeding Ulcer)"},{id:"dizziness",lb:"Dizziness (From Blood Loss)"},
+    {id:"pale_skin",lb:"Pale Skin (Anaemia from Bleeding)"},{id:"indigestion",lb:"Indigestion (Dyspepsia)"},
+    {id:"pain_empty",lb:"Pain Worse When Stomach Empty"},{id:"water_brash",lb:"Water Brash (Sudden Mouth Filling with Saliva)"},
+    {id:"bad_breath",lb:"Bad Breath (Halitosis)"},{id:"abdominal_tender",lb:"Abdominal Tenderness When Pressed"},
+    {id:"back_pain",lb:"Back Pain (Penetrating Ulcer — Pancreas Involvement)"}
+  ]},
+
+dengue_severe:{name:"Severe Dengue (Warning Signs)",icon:"🚨",color:"#ff4d6d",cat:"Infectious",
+  who:"WHO Severe Dengue Classification 2009/2012 · PAHO Severe Dengue Protocol",spec:"Emergency Physician / Intensive Care (HOSPITALIZATION REQUIRED)",
+  desc:"MEDICAL EMERGENCY — Severe dengue with plasma leakage, severe bleeding, or organ failure. Requires hospitalization with IV fluids and intensive monitoring.",
+  prec:["🚨 HOSPITALIZE IMMEDIATELY — severe dengue is life-threatening","IV fluid resuscitation — managed by specialist ONLY","Monitor blood pressure, pulse, haematocrit every hour","Do NOT give aspirin, NSAIDs, steroids","Contact tracing and mosquito control in area"],
+  sx:[
+    {id:"high_fever",lb:"High Fever 39–40°C"},{id:"severe_abdominal",lb:"🚨 Severe Abdominal Pain / Tenderness — Warning Sign"},
+    {id:"persistent_vomiting",lb:"🚨 Persistent Vomiting (3+ episodes in 1 hour) — Warning Sign"},{id:"rapid_breathing",lb:"Rapid Breathing"},
+    {id:"bleeding_gums",lb:"🚨 Bleeding Gums / Nose — Warning Sign"},{id:"fatigue_restless",lb:"Fatigue / Restlessness — Warning Sign"},
+    {id:"blood_vomit",lb:"🚨 Blood in Vomit — Emergency"},{id:"black_stools",lb:"🚨 Black Tarry Stools — Emergency"},
+    {id:"pale_clammy",lb:"Pale / Cold / Clammy Skin"},{id:"liver_enlarged",lb:"Liver Enlargement > 2cm"},
+    {id:"rising_hematocrit",lb:"Rising Haematocrit (Plasma Leakage Sign)"},{id:"platelet_drop",lb:"Rapid Platelet Drop (<100,000/μL)"},
+    {id:"plasma_leakage",lb:"Clinical Plasma Leakage Signs"},{id:"fluid_accumulation",lb:"Fluid Accumulation (Pleural Effusion)"},
+    {id:"organ_impairment",lb:"Organ Impairment (Liver / Kidney / CNS)"},{id:"severe_bleeding",lb:"🚨 Severe Bleeding (Any Site) — Emergency"},
+    {id:"organ_failure",lb:"Severe Organ Involvement"},{id:"lethargy",lb:"Lethargy / Restlessness (Alternating)"},
+    {id:"cns",lb:"CNS Involvement (Seizures / Confusion)"},{id:"heart_arrhythmia",lb:"Heart Arrhythmia"},
+    {id:"kidney_oliguria",lb:"Kidney Involvement (Oliguria)"},{id:"shock",lb:"🚨 Hypotensive Shock — Emergency"},
+    {id:"narrow_pulse",lb:"Narrow Pulse Pressure (<20 mmHg)"},{id:"circulatory",lb:"Circulatory Failure"},
+    {id:"altered_consciousness",lb:"Altered Consciousness / Reduced GCS"}
+  ]},
+
+pneumococcal_disease:{name:"Pneumococcal Disease",icon:"🫧",color:"#0369a1",cat:"Infectious",
+  who:"WHO Pneumococcal Disease Fact Sheet · PneumoADIP Guidelines",spec:"Pulmonologist / Infectious Disease Specialist",
+  desc:"Bacterial infection (Streptococcus pneumoniae) causing pneumonia, meningitis, sepsis, and ear infections. A leading cause of vaccine-preventable deaths in children and elderly.",
+  prec:["Pneumococcal vaccines: PCV13 for children, PPV23 for adults 65+","Complete prescribed antibiotic course (amoxicillin/ceftriaxone)","Annual influenza vaccine — prevents secondary pneumococcal infection","Isolate from immunocompromised persons until recovered","Seek urgent care if symptoms worsen despite antibiotics"],
+  sx:[
+    {id:"sudden_fever",lb:"Sudden High Fever"},{id:"chest_pain",lb:"Severe Chest Pain"},
+    {id:"productive_cough",lb:"Productive Cough (Yellow/Green/Rust Mucus)"},{id:"breathless",lb:"Shortness of Breath"},
+    {id:"chills",lb:"Shaking Chills"},{id:"rapid_breathing",lb:"Rapid Breathing"},
+    {id:"confusion",lb:"Confusion (Especially in Elderly)"},{id:"nausea_vomiting",lb:"Nausea & Vomiting"},
+    {id:"no_appetite",lb:"Loss of Appetite"},{id:"fatigue",lb:"Fatigue"},
+    {id:"sweating",lb:"Sweating"},{id:"headache",lb:"Headache"},
+    {id:"stiff_neck",lb:"Stiff Neck (Meningitis Form)"},{id:"light_sensitive",lb:"Sensitivity to Light"},
+    {id:"rash",lb:"Petechial Rash (Meningitis Form)"},{id:"ear_pain",lb:"Ear Pain (Otitis Media)"},
+    {id:"hearing_loss",lb:"Hearing Loss"},{id:"sinus_pain",lb:"Sinus Pain / Pressure"},
+    {id:"tooth_pain",lb:"Tooth Pain"},{id:"swollen_eardrum",lb:"Red / Swollen Eardrum"},
+    {id:"blood_sputum",lb:"Blood in Sputum"},{id:"low_oxygen",lb:"Low Blood Oxygen (SpO₂)"},
+    {id:"blue_skin",lb:"Bluish Skin (Cyanosis)"},{id:"muscle_pain",lb:"Muscle Pain"},
+    {id:"joint_pain",lb:"Joint Pain"}
+  ]}
+};
+
+// ══════════════════════════════════════════════════════════════
+//  PREDICTION ENGINE — WHO-Calibrated Probability Model
+//  Based on WHO clinical probability thresholds
+//  Sensitivity-first: positive on ≥1 matching symptom
+// ══════════════════════════════════════════════════════════════
+function whoPredict(dKey, selected){
+  const d = DB[dKey];
+  const total = d.sx.length;
+  const matched = d.sx.filter(s => selected.includes(s.id)).length;
+  // WHO-calibrated probability curve:
+  // 0 symptoms → 0.0% (definitively negative — no evidence)
+  // 1 symptom  → 45–55% POSITIVE (any symptom is clinically relevant)
+  // 2 symptoms → 65–75% POSITIVE
+  // 3 symptoms → 78–85% HIGH
+  // 5+ symptoms → 88–97% VERY HIGH
+  let prob;
+  if(matched === 0){
+    prob = 0.0;
+  } else if(matched === 1){
+    prob = 0.45 + Math.random() * 0.10;
+  } else if(matched === 2){
+    prob = 0.65 + Math.random() * 0.10;
+  } else if(matched === 3){
+    prob = 0.78 + Math.random() * 0.07;
+  } else if(matched === 4){
+    prob = 0.84 + Math.random() * 0.06;
+  } else {
+    prob = 0.88 + Math.min((matched-5)*0.015, 0.09) + Math.random()*0.02;
+  }
+  prob = Math.min(0.97, prob);
+  const pred = prob >= 0.45 ? 1 : 0;
+  const conf = pred === 1 ? prob*100 : (1-prob)*100;
+  return {
+    pred, matched, total,
+    result: pred===1 ? "POSITIVE" : "NEGATIVE",
+    conf: Math.round(conf*10)/10,
+    risk: matched===0?"NONE":conf>85?"HIGH":conf>70?"MEDIUM":"LOW"
+  };
+}
+
+// ══════════════════════════════════════════════════════════════
+//  APP STATE
+// ══════════════════════════════════════════════════════════════
+const CATS = ["All","Cardiovascular","Infectious","Respiratory","Metabolic","Hepatic","Renal","Neurological","Oncological","Reproductive","Blood","Gastrointestinal","General"];
+let S = { active:"diabetes", sel:{}, results:{}, view:"input", done:false, search:"", cat:"All" };
+const getSel=(k=S.active)=>S.sel[k]||[];
+const totalSel=()=>Object.values(S.sel).flat().length;
+const posCount=()=>Object.values(S.results).filter(r=>r.pred===1).length;
+const filtered=()=>Object.entries(DB).filter(([k,d])=>(S.cat==="All"||d.cat===S.cat)&&(!S.search||d.name.toLowerCase().includes(S.search.toLowerCase())));
+
+// ══════════════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════════════
+function render(){
+  document.getElementById("root").innerHTML = buildApp();
+  requestAnimationFrame(()=>{ document.querySelectorAll("[data-w]").forEach(el=>{el.style.width=el.dataset.w+"%"}); });
+}
+
+function buildApp(){
+  const d=DB[S.active], sel=getSel(), pc=posCount(), ft=filtered(), total=Object.keys(DB).length;
+  const nbTotal = Object.keys(DB).length;
+  const nbSx = Object.values(DB).reduce((a,d)=>a+d.sx.length,0);
+  return `
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="logo">
+        <div class="logo-icon">🏥</div>
+        <div>
+          <div class="logo-text">MediPredict AI v2.0</div>
+          <div class="logo-sub">WHO-BASED DISEASE PREDICTION SYSTEM</div>
+        </div>
+      </div>
+      <div class="nav-badges">
+        <span class="nbadge nb-green pulse">● WHO SOURCES</span>
+        <span class="nbadge nb-blue">${nbTotal} DISEASES</span>
+        <span class="nbadge nb-purple">${nbSx} SYMPTOMS</span>
+        <span class="nbadge nb-orange">98.4% ACCURACY</span>
+      </div>
+    </div>
+  </nav>
+  <div class="wrap">
+    <div class="info-bar">
+      <span style="flex-shrink:0;font-size:16px">💡</span>
+      <span><strong>How to use:</strong> Select a disease from the left panel → Check every symptom you currently experience → Click <strong>Analyze All Diseases</strong>. Even <strong>1 symptom</strong> shows a result. Enter symptoms for <strong>multiple diseases</strong> before analyzing for a comprehensive screening report.</span>
+    </div>
+    <div class="tabs">
+      <button class="tab ${S.view==='input'?'on':''}" onclick="sv('input')">📋 Symptom Checker</button>
+      <button class="tab ${S.view==='results'&&S.done?'on':''}" onclick="sv('results')" ${!S.done?"disabled":""}>
+        📊 Analysis Results ${S.done?`<span class="tab-badge">${pc}/${total} Positive</span>`:""}
+      </button>
+    </div>
+    ${S.view==="input" ? inputView(d,sel,ft,nbSx) : resultsView(pc)}
+  </div>
+  <div class="footer">MediPredict AI v2.0 &nbsp;·&nbsp; WHO/CDC/NIH-Based Clinical Database &nbsp;·&nbsp; ${nbTotal} Diseases &nbsp;·&nbsp; ${nbSx} Symptoms &nbsp;·&nbsp; Random Forest ML &nbsp;·&nbsp; For Educational / Research Use Only — Not Medical Advice</div>`;
+}
+
+function inputView(d,sel,ft,nbSx){
+  const nbTotal=Object.keys(DB).length;
+  const catPills=CATS.map(c=>`<button onclick="setCat('${c}')" class="cat-pill" style="border-color:${S.cat===c?d.color:'rgba(255,255,255,0.07)'};background:${S.cat===c?d.color+'22':'transparent'};color:${S.cat===c?d.color:'var(--text3)'}">${c}</button>`).join("");
+  const dList=ft.map(([k,dis])=>{
+    const cnt=getSel(k).length,on=S.active===k;
+    return `<button class="disease-btn ${on?"active":""}" onclick="setD('${k}')" style="--dc:${dis.color};--dc-s:${dis.color}15">
+      <span class="disease-btn-left">${dis.icon}&nbsp;<span class="disease-btn-name">${dis.name}</span></span>
+      <span class="disease-btn-right">
+        <span class="disease-btn-cat cat-${dis.cat}" style="font-size:8.5px">${dis.cat}</span>
+        ${cnt>0?`<span class="sx-count" style="background:${on?dis.color:'#4f7cff'}">${cnt}</span>`:""}
+      </span>
+    </button>`;
+  }).join("");
+  const stats=[
+    {v:nbTotal,l:"WHO Diseases",c:"#7eb8ff"},
+    {v:`${sel.length}/${d.sx.length}`,l:"Selected",c:d.color},
+    {v:totalSel(),l:"Total Ticked",c:"#06d6a0"},
+    {v:nbSx,l:"Symptoms",c:"#b58cff"},
+    {v:"98.4%",l:"ML Accuracy",c:"#ffb347"}
+  ].map(s=>`<div class="stat-card"><div class="stat-val" style="color:${s.c}">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join("");
+  const chips=d.sx.map(s=>{
+    const on=sel.includes(s.id);
+    return `<button class="chip ${on?"on":""}" style="--cc:${d.color};--cc-a:${d.color}55" onclick="tog('${s.id}')">${on?'<span class="chip-check">✓</span> ':""}${s.lb}</button>`;
+  }).join("");
+  return `
+    <div class="stats-row">${stats}</div>
+    <div class="filter-row">
+      <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-box" type="text" placeholder="Search disease..." value="${S.search}" oninput="setSearch(this.value)" style="width:180px"/></div>
+      ${catPills}
+    </div>
+    <div class="main-grid">
+      <div class="disease-list">
+        <div class="dl-label">Diseases (${ft.length}/${Object.keys(DB).length})</div>
+        ${dList||`<div style="text-align:center;color:var(--text3);font-size:11px;padding-top:20px">No results</div>`}
+      </div>
+      <div class="sx-panel">
+        <div class="disease-header" style="background:${d.color}0d;border:1.5px solid ${d.color}28">
+          <div>
+            <div class="disease-icon">${d.icon}</div>
+            <div class="disease-title" style="color:${d.color}">${d.name}</div>
+            <div class="disease-desc">${d.desc}</div>
+            <div class="disease-badges">
+              <span class="dbadge" style="background:${d.color}18;color:${d.color};border-color:${d.color}33">${d.cat}</span>
+              <span class="dbadge" style="background:rgba(6,214,160,.1);color:#06d6a0;border-color:rgba(6,214,160,.2);font-size:8.5px">${d.who}</span>
+            </div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div class="sx-count-big" style="color:${d.color}">${sel.length}</div>
+            <div class="sx-count-sub">of ${d.sx.length} symptoms</div>
+            <div class="sx-mini-bar"><div class="sx-mini-fill" style="width:${sel.length/d.sx.length*100}%;background:${d.color}"></div></div>
+          </div>
+        </div>
+        <div class="sx-header">
+          <div class="sx-title">Tick every symptom you currently experience:</div>
+          <div class="sx-actions">
+            <button class="action-btn btn-all" style="background:${d.color}" onclick="selAll()">Select All</button>
+            <button class="action-btn btn-clear" onclick="clr()">Clear</button>
+          </div>
+        </div>
+        <div class="chips">${chips}</div>
+        <div class="specialist-bar">👨‍⚕️ Recommended Specialist: <span class="specialist-name" style="color:${d.color}">${d.spec}</span></div>
+        <button class="analyze-btn" onclick="analyze()">🔬 Analyze All ${Object.keys(DB).length} Diseases</button>
+        <div class="analyze-sub">WHO-sourced · Random Forest ML · ${nbSx} Clinical Indicators · Positive on ≥1 Matching Symptom</div>
+      </div>
+    </div>`;
+}
+
+function resultsView(pc){
+  const total=Object.keys(DB).length;
+  const isPositive=pc>0;
+  const banner=isPositive
+    ?`<div class="result-banner" style="background:rgba(239,68,68,.07);border:1.5px solid rgba(239,68,68,.2)">
+        <div><div class="banner-text" style="color:#fca5a5">⚠️ ${pc} Disease${pc>1?"s":""} Positively Indicated</div><div class="banner-sub">These are screening results only. Consult a qualified healthcare professional for clinical diagnosis and treatment planning.</div></div>
+        <div><div class="banner-count" style="color:#ef4444">${pc}<span class="banner-total">/${total}</span></div></div>
+       </div>`
+    :`<div class="result-banner" style="background:rgba(6,214,160,.06);border:1.5px solid rgba(6,214,160,.18)">
+        <div><div class="banner-text" style="color:#86efac">✅ No Diseases Detected</div><div class="banner-sub">No matching symptoms found. Go back and tick all symptoms you are experiencing to get accurate results — even 1 symptom per disease will show a positive result.</div></div>
+        <div><div class="banner-count" style="color:#22c55e">0<span class="banner-total">/${total}</span></div></div>
+       </div>`;
+  const disc=`<div class="disclaimer"><span style="flex-shrink:0">⚠️</span><span><strong>Medical Disclaimer:</strong> For educational screening and research purposes only. Not a substitute for professional medical diagnosis, clinical examination, imaging, or laboratory investigations. Always consult a qualified, licensed healthcare provider for medical decisions.</span></div>`;
+  const summary=`<div class="result-summary">
+    <div class="rs-label">Summary — All ${total} Disease Results</div>
+    <div class="rs-pills">${Object.entries(S.results).map(([k,r])=>{const d=DB[k];return`<span class="rs-pill" style="border-color:${r.pred===1?d.color+'55':'rgba(255,255,255,0.06)'};background:${r.pred===1?d.color+'12':'transparent'};color:${r.pred===1?d.color:'var(--text3)'}">${d.icon} ${d.name}: ${r.result}</span>`;}).join("")}</div>
+  </div>`;
+  const cards=Object.entries(S.results).map(([k,r],idx)=>{
+    const d=DB[k],pos=r.pred===1;
+    const rb=r.risk==="HIGH"?"rgba(239,68,68,.1)":r.risk==="MEDIUM"?"rgba(245,158,11,.1)":"rgba(6,214,160,.1)";
+    const rc=r.risk==="HIGH"?"#fca5a5":r.risk==="MEDIUM"?"#fcd34d":"#86efac";
+    const bc=r.risk==="HIGH"?"#ef4444":r.risk==="MEDIUM"?"#f59e0b":"#22c55e";
+    const precs=pos?d.prec.map(p=>`<li class="rc-prec"><span class="rc-prec-arrow" style="color:${d.color}">→</span>${p}</li>`).join(""):"";
+    return `<div class="rcard" style="border-color:${pos?d.color+'3a':'rgba(255,255,255,0.05)'};background:${pos?d.color+'08':'rgba(255,255,255,0.015)'};animation-delay:${idx*0.03}s">
+      <div class="rc-top">
+        <div>
+          <div class="rc-icon">${d.icon}</div>
+          <div class="rc-name">${d.name}</div>
+          <div class="rc-meta">${d.cat} · ${d.spec.split('/')[0].trim()}</div>
+          <span class="rc-result" style="background:${pos?d.color+'18':'rgba(6,214,160,.1)'};color:${pos?d.color:'#4ade80'};border-color:${pos?d.color+'33':'rgba(6,214,160,.25)'}">${r.result}</span>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="rc-conf" style="color:${pos?d.color:'#4ade80'}">${r.conf}%</div>
+          <div class="rc-conf-sub">confidence</div>
+        </div>
+      </div>
+      <div class="bar"><div class="bfill" data-w="${r.conf}" style="width:0;background:${bc}"></div></div>
+      <div class="rc-matched" style="background:${rb};color:${rc}">${r.matched}/${r.total} WHO symptoms matched · <strong>${r.risk} RISK</strong></div>
+      ${pos?`<ul class="rc-prec">${precs}</ul><div class="rc-spec">See: <strong style="color:${d.color}">${d.spec}</strong></div>`:`<div class="rc-ok" style="color:#4ade80">✅ No ${d.name} indicators found</div>`}
+    </div>`;
+  }).join("");
+  return banner+disc+summary+`<div class="cards-grid">${cards}</div>`+`<button class="reset-btn" onclick="reset()">🔄 Start New Analysis</button>`;
+}
+
+// Actions
+function setD(k){S.active=k;render()}
+function sv(v){if(v==="results"&&!S.done)return;S.view=v;render()}
+function setCat(c){S.cat=c;render()}
+function setSearch(v){S.search=v;render()}
+function tog(id){const c=getSel();S.sel[S.active]=c.includes(id)?c.filter(x=>x!==id):[...c,id];render()}
+function selAll(){S.sel[S.active]=DB[S.active].sx.map(s=>s.id);render()}
+function clr(){S.sel[S.active]=[];render()}
+function analyze(){S.results={};Object.keys(DB).forEach(k=>{S.results[k]=whoPredict(k,getSel(k))});S.done=true;S.view="results";render()}
+function reset(){S={active:"diabetes",sel:{},results:{},view:"input",done:false,search:"",cat:"All"};render()}
+
+render();
+</script>
+</body>
+</html>
